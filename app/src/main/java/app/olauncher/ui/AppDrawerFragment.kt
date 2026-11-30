@@ -13,6 +13,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.Recycler
 import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.AppModel
@@ -30,6 +31,7 @@ import app.olauncher.helper.openUrl
 import app.olauncher.helper.showKeyboard
 import app.olauncher.helper.showToast
 import app.olauncher.helper.uninstall
+import kotlin.math.abs
 
 class AppDrawerFragment : BaseFragment() {
 
@@ -202,15 +204,29 @@ class AppDrawerFragment : BaseFragment() {
             }
         )
 
-        linearLayoutManager = LinearLayoutManager(requireContext())
+        linearLayoutManager = object : LinearLayoutManager(requireContext()) {
+            override fun scrollVerticallyBy(
+                dy: Int,
+                recycler: Recycler,
+                state: RecyclerView.State,
+            ): Int {
+                val scrollRange = super.scrollVerticallyBy(dy, recycler, state)
+                val overscroll = dy - scrollRange
+                if (overscroll < 0 && binding.recyclerView.scrollState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    binding.search.hideKeyboard()
+                    binding.root.alpha -= abs(overscroll.toFloat()) / 100
+                    if (binding.root.alpha <= 0.7f) closeDrawer()
+                }
+                return scrollRange
+            }
+        }
 
         binding.recyclerView.layoutManager = linearLayoutManager
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
-        if (requireContext().isEinkDisplay())
-            binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
-        else if (requireContext().isSystemAnimationsDisabled().not())
+        binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
+        if (requireContext().isEinkDisplay().not() && requireContext().isSystemAnimationsDisabled().not())
             binding.recyclerView.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
@@ -302,9 +318,6 @@ class AppDrawerFragment : BaseFragment() {
                     RecyclerView.SCROLL_STATE_IDLE -> {
                         if (!recyclerView.canScrollVertically(1))
                             binding.search.hideKeyboard()
-                        else if (!recyclerView.canScrollVertically(-1))
-                            if (!onTop && isRemoving.not())
-                                binding.search.showKeyboard(prefs.autoShowKeyboard)
                     }
                 }
             }
