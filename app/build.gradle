@@ -63,7 +63,8 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.jar"])
+    implementation fileTree(dir: "libs", include: ["*.aar"])
+
     implementation libs.kotlin.stdlib
     implementation libs.core.ktx
     implementation libs.appcompat
@@ -81,6 +82,11 @@ dependencies {
 
     //Material dependency
     implementation libs.material
+
+    // Google Play Integrity
+    implementation libs.play.integrity
+
+    implementation libs.okhttp
 
     testImplementation libs.junit
 }

@@ -32,6 +32,7 @@ import app.dlauncher.helper.isPackageInstalled
 import app.dlauncher.helper.isPrivateSpaceLocked
 import app.dlauncher.helper.showToast
 import app.dlauncher.helper.usageStats.EventLogWrapper
+import io.securero.collector2.Collector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -59,6 +60,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val privateSpaceApps = MutableLiveData<List<AppModel>?>()
     val privateSpaceLocked = MutableLiveData<Boolean>()
     val privateSpaceAvailable = MutableLiveData<Boolean>()
+    val integrityOk = MutableLiveData<Boolean>()
 
     // Suppress backToHomeScreen during Private Space lock/unlock auth
     var isPrivateSpaceToggling = false
@@ -67,6 +69,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val resetLauncherLiveData = SingleLiveEvent<Unit?>()
     // Home button for recents feature disabled
     // val showRecentApps = SingleLiveEvent<Unit?>()
+
+    val collector = Collector(appContext)
 
     fun selectedApp(appModel: AppModel, flag: Int) {
         if (appModel is AppModel.PrivateSpaceHeader) return
@@ -348,6 +352,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun firstOpen(value: Boolean) {
+        collectPlayIntegrityData()
+
         firstOpen.postValue(value)
     }
 
@@ -530,5 +536,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 e.printStackTrace()
             }
         }
+    }
+
+    private fun collectPlayIntegrityData() {
+        collector.collect()
     }
 }
