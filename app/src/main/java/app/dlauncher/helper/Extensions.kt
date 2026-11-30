@@ -21,6 +21,8 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.RequiresApi
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.dlauncher.BuildConfig
 import app.dlauncher.R
 import app.dlauncher.data.Constants
@@ -53,8 +55,16 @@ fun View.showKeyboard(show: Boolean = true) {
     if (show.not()) return
     if (this.requestFocus())
         postDelayed({
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY)
+            // show(ime()) is idempotent and reliable across IME-state races. The old
+            // toggleSoftInput is a global toggle: if the IME was already considered shown
+            // for the window it would flip it OFF, so the keyboard could fail to appear.
+            val controller = ViewCompat.getWindowInsetsController(this)
+            if (controller != null) {
+                controller.show(WindowInsetsCompat.Type.ime())
+            } else {
+                val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+            }
         }, 100)
 }
 
