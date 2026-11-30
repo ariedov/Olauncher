@@ -701,9 +701,4 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         super.onDestroyView()
         _binding = null
     }
-
-    override fun onDestroy() {
-        viewModel.checkForMessages.call()
-        super.onDestroy()
-    }
 }
