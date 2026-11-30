@@ -59,7 +59,7 @@ android {
         includeInApk = false
         includeInBundle = true
     }
-    namespace 'app.olauncher'
+    namespace 'app.dlauncher'
 }
 
 dependencies {
